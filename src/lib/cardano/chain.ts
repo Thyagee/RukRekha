@@ -27,9 +27,16 @@ export type Chain = {
   address: string;
   keyHash: string;
   treasury: string;
+  /** How long a minting transaction stays valid. */
+  mintTtlMs: number;
   /** Null while the transaction is not in a block. */
   findTx(hash: string): Promise<TxSighting | null>;
+  /** Copies of a token in existence, and a transaction's metadata entries. */
+  supplyOf(unit: string): Promise<string | null>;
+  metadataOf(hash: string): Promise<{ label: string; json_metadata: unknown }[]>;
 };
+
+type Lookups = Pick<Chain, "findTx" | "supplyOf" | "metadataOf">;
 
 export async function createChain(o: {
   network: ChainNetwork;
@@ -37,7 +44,7 @@ export async function createChain(o: {
   provider: Provider;
   mnemonic: string;
   treasury?: string;
-  findTx: Chain["findTx"];
+  lookups: Lookups;
 }): Promise<Chain> {
   const wallet = new MeshWallet({ networkId: 0, key: { type: "mnemonic", words: o.mnemonic.trim().split(/\s+/) } });
   const address = await wallet.getChangeAddress();
@@ -49,25 +56,44 @@ export async function createChain(o: {
     address,
     keyHash: deserializeAddress(address).pubKeyHash,
     treasury: o.treasury ?? address,
-    findTx: o.findTx,
+    // Scripts may only name times the node can foresee: 5 minutes on the
+    // devnet's short epochs, more than a day on the public test networks.
+    mintTtlMs: o.network === "devnet" ? 4 * 60_000 : 10 * 60_000,
+    ...o.lookups,
   };
 }
 
-/** Blockfrost and Yaci Store answer the same path with the same fields. */
-export function finder(get: (path: string) => Promise<unknown>): Chain["findTx"] {
-  return async (hash) => {
+type Get = (path: string) => Promise<unknown>;
+
+/** Blockfrost and Yaci Store share most paths; the differences live here. */
+function lookups(get: Get, supply: (unit: string) => Promise<unknown>): Lookups {
+  const orNull = async <T>(ask: () => Promise<T>) => {
     try {
-      const tx = (await get(`txs/${hash}`)) as { block_time?: number; valid_contract?: boolean; invalid?: boolean };
-      if (!tx?.block_time) return null;
-      return { at: new Date(tx.block_time * 1000).toISOString(), valid: tx.valid_contract !== false && tx.invalid !== true };
+      return await ask();
     } catch (error) {
       if (isNotFound(error)) return null;
       throw error;
     }
   };
+  return {
+    findTx: (hash) =>
+      orNull(async () => {
+        const tx = (await get(`txs/${hash}`)) as { block_time?: number; block_height?: number; valid_contract?: boolean; invalid?: boolean };
+        if (!tx?.block_height) return null;
+        // Blockfrost gives the time with the transaction; Yaci Store only the height.
+        const time = tx.block_time ?? ((await get(`blocks/${tx.block_height}`)) as { time: number }).time;
+        return { at: new Date(time * 1000).toISOString(), valid: tx.valid_contract !== false && tx.invalid !== true };
+      }),
+    supplyOf: (unit) =>
+      orNull(async () => {
+        const n = await supply(unit);
+        return n === undefined || n === null ? null : String(n);
+      }),
+    metadataOf: async (hash) => ((await orNull(() => get(`txs/${hash}/metadata`))) ?? []) as { label: string; json_metadata: unknown }[],
+  };
 }
 
-export function isNotFound(error: unknown): boolean {
+function isNotFound(error: unknown): boolean {
   const text = error instanceof Error ? error.message : typeof error === "string" ? error : JSON.stringify(error);
   return /\b404\b|not.?found/i.test(text ?? "");
 }
@@ -102,7 +128,10 @@ async function open(): Promise<Chain> {
         epochLength: genesis.epoch_length,
       }),
       provider,
-      findTx: finder((path) => provider.get(path)),
+      lookups: lookups(
+        (path) => provider.get(path),
+        async (unit) => ((await provider.get(`assets/${unit}/supply`)) as { supply?: number }).supply,
+      ),
     });
   }
   if (!e.BLOCKFROST_PROJECT_ID!.startsWith(e.CARDANO_NETWORK)) {
@@ -114,6 +143,9 @@ async function open(): Promise<Chain> {
     network: e.CARDANO_NETWORK,
     builderNetwork: e.CARDANO_NETWORK,
     provider,
-    findTx: finder((path) => provider.get(path)),
+    lookups: lookups(
+      (path) => provider.get(path),
+      async (unit) => ((await provider.get(`assets/${unit}`)) as { quantity?: string }).quantity,
+    ),
   });
 }

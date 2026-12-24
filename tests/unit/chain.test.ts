@@ -16,6 +16,14 @@ import { link, person, plantingInput, walletFrom, words } from "../helpers";
 let emulator: TxEmulator;
 let chain: Chain;
 let reviewer: Account;
+const lookups = {
+  findTx: async (hash: string) => {
+    const info = await emulator.fetchTxInfo(hash).catch(() => null);
+    return info && { at: new Date(emulator.time).toISOString(), valid: true };
+  },
+  supplyOf: async () => null,
+  metadataOf: async () => [],
+};
 
 beforeAll(async () => {
   emulator = await TxEmulator.create({ validator: "scalus", network: "preprod" });
@@ -24,14 +32,7 @@ beforeAll(async () => {
     builderNetwork: "preprod",
     provider: emulator as never,
     mnemonic: words().join(" "),
-    findTx: async (hash) => {
-      try {
-        const info = await emulator.fetchTxInfo(hash);
-        return info ? { at: new Date(emulator.time).toISOString(), valid: true } : null;
-      } catch {
-        return null;
-      }
-    },
+    lookups,
   });
   for (let i = 0; i < 3; i++) emulator.fund(chain.address, { lovelace: 100_000_000n });
   reviewer = await person(true);
@@ -72,7 +73,7 @@ describe("certificates", () => {
   });
 
   it("says so when the verifier wallet is empty, and can be retried", async () => {
-    const poor = await createChain({ network: "preprod", builderNetwork: "preprod", provider: emulator as never, mnemonic: words().join(" "), findTx: chain.findTx });
+    const poor = await createChain({ network: "preprod", builderNetwork: "preprod", provider: emulator as never, mnemonic: words().join(" "), lookups });
     const planting = await approved(await link(await person(), walletFrom(words())));
     expect(await issueCertificate(planting.id, poor)).toMatchObject({ state: "failed", problem: expect.stringContaining("test ADA") });
     expect(await issueCertificate(planting.id, chain)).toMatchObject({ state: "sent" });

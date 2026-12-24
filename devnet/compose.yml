@@ -4,6 +4,7 @@ name: rukrekha-devnet
 services:
   node:
     image: bloxbean/yaci-cli:0.12.0
+    entrypoint: ["/app/yaci-cli"]
     command: ["create-node", "-o", "--start"]
     environment:
       yaci_store_enabled: "true"

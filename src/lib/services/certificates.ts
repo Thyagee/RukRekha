@@ -112,13 +112,8 @@ export async function readOnChain(cert: Certificate): Promise<{ recordHash: stri
   if (!cert.txHash || !cert.policyId || !cert.assetName) return null;
   const c = await chain();
   if (cert.network !== c.network) return null;
-  const get = (path: string) => (c.provider as unknown as { get(p: string): Promise<unknown> }).get(path);
-  const [labels, asset] = await Promise.all([
-    get(`txs/${cert.txHash}/metadata`) as Promise<{ label: string; json_metadata: unknown }[]>,
-    get(`assets/${cert.policyId}${cert.assetName}`) as Promise<{ quantity?: string | number }>,
-  ]);
-  const entry = labels.find((l) => String(l.label) === "721")?.json_metadata;
-  return { recordHash: findRecordHash(entry), quantity: asset.quantity === undefined ? null : String(asset.quantity) };
+  const [labels, quantity] = await Promise.all([c.metadataOf(cert.txHash), c.supplyOf(cert.policyId + cert.assetName)]);
+  return { recordHash: findRecordHash(labels.find((l) => String(l.label) === "721")?.json_metadata), quantity };
 }
 
 /** Indexers print the byte keys around it differently, the field itself not. */

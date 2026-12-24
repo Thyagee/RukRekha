@@ -66,15 +66,13 @@ function certificateMetadata(policyId: string, assetName: string, record: Planti
   ]);
 }
 
-const TTL_MS = 10 * 60_000;
-
 /** Builds and signs the minting transaction. Nothing is sent here. */
 export async function buildCertificate(chain: Chain, record: PlantingRecord, recipient: string, site: string) {
   const recordHash = hashRecord(record);
   const { code, policyId } = certificatePolicy(chain.keyHash);
   const seed = pickSeed(await chain.provider.fetchAddressUTxOs(chain.address));
   const assetName = certificateName(seed.input, recordHash);
-  const expiresAt = new Date(Date.now() + TTL_MS);
+  const expiresAt = new Date(Date.now() + chain.mintTtlMs);
   const built = await chain.builder.build(
     [
       spend.pubKey({ utxo: seed }),
