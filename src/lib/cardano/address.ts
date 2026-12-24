@@ -6,7 +6,8 @@ const TESTNET = 0;
 
 function read(input: string, field: string): Address {
   try {
-    const address = Address.fromString(input);
+    // Browser wallets share addresses as hex, people paste bech32.
+    const address = /^[0-9a-f]+$/i.test(input) ? Address.fromBytes(input as Parameters<typeof Address.fromBytes>[0]) : Address.fromString(input);
     if (address && Number(address.getNetworkId()) === TESTNET) return address;
   } catch {
     /* handled below */
