@@ -1,288 +1,101 @@
-# RukRekha 🌳
+# RukRekha
 
-**RukRekha** is a Cardano-based blockchain platform that verifies tree-planting activities using IoT-style environmental data, NFTs, and smart contracts. It creates transparent, immutable records for reforestation efforts and rewards contributors with eco-badges.
+RukRekha (රුක් රේඛා, "tree records" in Sinhala) keeps public records of trees planted in Sri Lanka. A planter logs the place, date and photo, a reviewer checks them, and a certificate on Cardano shows if anyone changes the record later.
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Cardano](https://img.shields.io/badge/Cardano-0033AD?logo=cardano&logoColor=white)](https://cardano.org/)
-[![Status](https://img.shields.io/badge/Status-Work_done-green)](#project-status)
+[Live site](https://ruk-rekha.vercel.app) · [Video of the first version](https://youtu.be/286Io5gN35w) · [Apache 2.0](LICENSE)
 
-> **RukRekha** (*රුක් රේඛා*) means “Tree Records” in Sinhala.
+![The home page, with a line of trees drawn from the records](docs/home.webp)
 
-## Live Demo
+<img src="docs/tree.webp" alt="The public page of one planting" width="68%"> <img src="docs/home-dark-m.webp" alt="The home page on a phone in dark mode" width="19%">
 
-The project is deployed through Vercel:
+## What it does
 
-**Live Application:** [https://ruk-rekha.vercel.app](https://ruk-rekha.vercel.app)
+- **Planters** log trees with a photo and a point on the map, then check in with new heights.
+- **Reviewers** approve plantings or send them back. Nobody can review their own.
+- **Donors** pledge trees with test ADA and receive the certificate for the trees they paid for.
+- **Anyone** can look up a tree by its code or QR tag and compare its record with the chain.
 
-## YouTube Demonstration
+It runs on Cardano test networks only. Mainnet is not supported, on purpose.
 
-<!-- Replace the URL below with the final YouTube video link -->
-**Project Demonstration:** [YouTube Video](https://youtu.be/286Io5gN35w)
+## What a certificate proves
 
-## Project Status
+The facts of an approved planting (code, species, number, date, district, coordinates and the photo's hash) are hashed with BLAKE2b-256. The hash goes into a token issued by the contract in [contracts/validators/tree_record.ak](contracts/validators/tree_record.ak), which only allows:
 
-Current development focuses on connecting the tree-registration interface, Firebase data storage, Cardano testnet integration, NFT metadata generation, and smart-contract validation into a complete end-to-end workflow.
+- certificates signed by the verifier's key
+- one certificate for each transaction, with a name that depends on the record's hash and can never repeat
+- destroying a certificate by whoever holds it
 
-## Overview
+The tree page works out the hash in the visitor's browser and compares it with the chain. This shows that a record has not changed. It does not prove that the trees exist or are alive: a person judged a photo.
 
-RukRekha aims to make tree-planting claims verifiable rather than relying only on manual reports. A contributor records a planting activity through the web interface; environmental data and activity details can be stored off-chain, while a cryptographic record and NFT-based proof are anchored to the Cardano blockchain.
+## Run it
 
-The platform is designed to support environmental organizations, CSR programs, schools, and individual contributors who need accountable reforestation records.
-
-## Key Features
-
-### Implemented / In Development
-
-- Tree-planting submission form
-- Firebase-based off-chain data upload
-- Cryptographic hash generation for activity records
-- Cardano integration using Lucid
-- NFT metadata structure for tree-planting records
-- Aiken-based Plutus smart-contract development
-- Cardano minting workflow
-- Vercel-based deployment configuration
-
-### Planned Features
-
-- Full IoT device integration using ESP32 sensors
-- Real-time environmental monitoring
-- GPS-based tree-location verification
-- Public tree-planting dashboard
-- Contributor profiles and impact history
-- Eco-badge reward system
-- Administrative verification workflow
-- Mobile-responsive dashboard improvements
-- Automated testing and CI/CD pipeline
-
-## How It Works
-
-```text
-Tree Planting Activity
-          │
-          ▼
-Web Submission Form
-          │
-          ▼
-Activity Data + Environmental Readings
-          │
-          ▼
-Hash Generation
-          │
-          ▼
-Firebase Off-Chain Storage
-          │
-          ▼
-Cardano Transaction / Smart Contract Validation
-          │
-          ▼
-Tree NFT / Eco-Badge Minting
-          │
-          ▼
-Immutable Public Verification Record
-```
-
-## Technology Stack
-
-| Layer | Technology |
-|---|---|
-| Front end | HTML, CSS, Bootstrap, JavaScript |
-| Blockchain | Cardano Testnet |
-| Wallet and transactions | Eternl |
-| Blockchain data access | Blockfrost API |
-| Smart contracts | Aiken, Plutus V2 |
-| NFTs | Cardano native assets and Mesh SDK |
-| Off-chain storage | Firebase |
-| IoT simulation | JavaScript |
-| Deployment | Vercel |
-| License | Apache License 2.0 |
-
-## Screenshots
-
-### Tree Planting Form
-
-![Tree planting form](src/docs/tree-form.png)
-
-### Firebase Upload
-
-![Firebase upload](src/docs/firebase-upload.png)
-
-### NFT Metadata
-
-![NFT metadata](src/docs/nft-metadata.png)
-
-### Cardano Minting
-
-![Cardano minting](src/docs/cardano-mint.png)
-
-## Project Structure
-
-```text
-RukRekha/
-├── apps/                          # Application modules
-├── backend/
-│   └── contracts/                 # Aiken smart contracts
-├── cardano-mint/                  # Cardano NFT minting workflow
-├── src/
-│   └── docs/                      # Project screenshots and documentation assets
-├── firebase_upload.js             # Firebase data upload utility
-├── hash_generator.js              # Activity-record hash generation
-├── lucid.js                       # Cardano Lucid integration
-├── test.js                        # Test script
-├── tree_form.html                 # Tree-planting submission interface
-├── tree_nft_metadata.json         # NFT metadata template
-├── vercel.json                    # Vercel deployment configuration
-├── .env                           # Environment variables
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
-## Prerequisites
-
-Install the following before running the project locally:
-
-- Node.js 18 or later
-- npm
-- A Cardano testnet wallet
-- A Blockfrost project ID
-- A Firebase project
-- Aiken, if modifying or compiling smart contracts
-
-## Installation
-
-Clone the repository:
-
-```bash
-git clone [https://github.com/Thyagee/RukRekha.git](https://github.com/Thyagee/RukRekha.git)
-cd RukRekha
-```
-
-Install dependencies:
+You need Node.js 22.18 or later.
 
 ```bash
 npm install
+npm run dev
 ```
 
-## Configuration
-
-Create a `.env` file in the project root using the required environment variables:
-
-```env
-BLOCKFROST_PROJECT_ID=your_blockfrost_project_id
-CARDANO_NETWORK=Preprod
-FIREBASE_API_KEY=your_firebase_api_key
-FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-FIREBASE_PROJECT_ID=your_firebase_project_id
-FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-FIREBASE_MESSAGING_SENDER_ID=your_firebase_sender_id
-FIREBASE_APP_ID=your_firebase_app_id
-```
-
-> **Security notice:** Do not commit real API keys, wallet seeds, private keys, or production Firebase credentials. The current `.env` file should be removed from version control and replaced with a `.env.example` file.
-
-## Running Locally
-
-Start the application using a local development server:
+With no settings, the site shows labelled sample data and accounts are off. To turn everything on, on your own computer, with Docker running:
 
 ```bash
-npx serve .
+npm run setup:local            # writes .env.local with fresh secrets
+npm run devnet                 # starts a private Cardano network (a 4 GB image)
+npm run verifier -- --top-up   # gives the verifier wallet test ADA
+npm run dev
 ```
 
-Then open the displayed local URL in a browser.
-
-To test Cardano-related utilities:
+Create an account on the site, then make it a reviewer:
 
 ```bash
-node test.js
+npm run admin:grant -- you@example.com
 ```
 
-## Deployment
+## Put it online
 
-The project includes a `vercel.json` configuration for Vercel deployment.
+Set these in Vercel under Settings, Environment Variables, then redeploy. [.env.example](.env.example) lists every setting.
 
-To deploy:
+1. **Firebase**: create a Firestore database and a Storage bucket. Add a new service account key as `FIREBASE_SERVICE_ACCOUNT` and the bucket's name as `FIREBASE_STORAGE_BUCKET`. The site uses its own `v2_` collections.
+2. **Rules**: run `npx firebase-tools deploy --only firestore:rules,storage`. They close the database to everyone except the server, so older apps that read it from the browser stop working.
+3. **Sessions**: set `SESSION_SECRET` to at least 32 random characters.
+4. **Cardano**: get a Preprod project ID from [Blockfrost](https://blockfrost.io) for `BLOCKFROST_PROJECT_ID`. Run `npm run verifier -- --new`, save the words as `VERIFIER_MNEMONIC`, and send the address test ADA from the [faucet](https://docs.cardano.org/cardano-testnets/tools/faucet).
+5. **Reviewers**: put the same settings in `.env.local` and run `npm run admin:grant` as above.
 
-1. Push the repository to GitHub.
-2. Import the project into Vercel.
-3. Configure environment variables in the Vercel project settings.
-4. Deploy the application.
-5. Verify the deployment using the Cardano Preprod or Preview testnet.
+Changing the verifier wallet changes the contract's policy ID. Older certificates stay valid under the old one.
 
-## Smart Contracts
+## Tests
 
-The `backend/contracts` directory contains Aiken-based Plutus smart contracts. These contracts are intended to validate authorized tree-planting submissions before related blockchain actions are accepted.
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Accounts, wallets, reviews, records, and minting against the compiled contract |
+| `npm run test:e2e` | The built site in a browser, with accessibility and phone layout. Run `npm run build` first |
+| `npm run test:firestore` | The same account and review rules on the Firestore emulator. Needs Java 25 |
+| `npm run test:chain` | Pledge, review and certificate on a real Cardano node. Needs `npm run devnet` |
+| `npm run contract:check` | The contract's own tests. Needs [Aiken](https://aiken-lang.org) 1.1.24 |
 
-To build Aiken contracts:
+CI runs all of them on every pull request.
 
-```bash
-cd backend/contracts
-aiken build
-```
+## Sensors
 
-## NFT Metadata
+Set `SENSOR_SECRET` to accept readings at `POST /api/sensors`. Each request carries an HMAC-SHA256 signature of its body in `x-signature`. `npm run sensor:simulate -- RR-XXXXXX` plays the part of a sensor, and the site labels its readings as simulated. No real sensor has been connected yet.
 
-`tree_nft_metadata.json` defines the metadata structure used for tree-planting NFTs and eco-badges. Metadata can include tree species, planting date, location reference, contributor information, environmental readings, and verification details.
+## Known limits
 
-## Security Considerations
+- There is no email service, so addresses are not confirmed and a forgotten password cannot be reset. A linked wallet still signs in.
+- Certificates are issued one at a time. The next one waits until the last is in a block.
+- Lists and the map read every approved planting on each visit, up to 5,000. A larger site needs paging.
+- The contract has tests but no outside audit.
 
-Before production use, implement the following:
+## Code
 
-- Remove all secrets from Git history and rotate exposed credentials immediately
-- Store sensitive values in environment variables or a secrets manager
-- Restrict Firebase security rules to authenticated and authorized users
-- Validate all form inputs on both client and server
-- Use testnet wallets only during development
-- Never expose wallet seed phrases or private keys
-- Add rate limiting and abuse prevention for public submission endpoints
-- Implement audit logging for administrative actions
-
-## Roadmap
-
-- Complete the end-to-end planting verification workflow
-- Integrate ESP32-based soil moisture, temperature, and humidity sensors
-- Add GPS and photo evidence validation
-- Launch the public verification dashboard
-- Implement contributor eco-badge rewards
-- Add administrative approval and audit tools
-- Create automated tests for smart contracts and web utilities
-- Add CI/CD, monitoring, and production deployment hardening
-
-## Contributing
-
-Contributions are welcome. Since this project is still in development, please open an issue before submitting major changes.
-
-1. Fork the repository.
-2. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-3. Commit your changes:
-
-   ```bash
-   git commit -m "feat: add tree verification workflow"
-   ```
-
-4. Push the branch:
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-5. Open a pull request.
-
-## License
-
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+| Folder | Contents |
+| --- | --- |
+| `src/app` | Pages and API routes (Next.js) |
+| `src/lib` | Rules, storage, sign-in and Cardano transactions |
+| `src/components` | Interface parts and the browser side of wallets |
+| `contracts` | The Aiken contract |
+| `scripts`, `devnet`, `tests` | Setup tools, private network, tests |
 
 ## Authors
 
-**Thyagee**  
-GitHub: [https://github.com/Thyagee](https://github.com/Thyagee)
-
-**DhanikaJ**  
-GitHub: [https://github.com/DhanikaJ](https://github.com/DhanikaJ)
+[Thyagee](https://github.com/Thyagee) and [DhanikaJ](https://github.com/DhanikaJ). Issues and pull requests are welcome.

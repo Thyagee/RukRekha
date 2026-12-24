@@ -96,8 +96,8 @@
   .tag::before { content: ""; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--petal); box-shadow: inset 0 0 0 1px rgb(20 58 47 / 0.55); }
   .tag.big { font-size: clamp(1.8rem, 1.4rem + 2vw, 2.75rem); }
 
-  .state { display: inline-flex; align-items: center; gap: 0.5em; font-weight: 600; }
-  .state::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; border: 2px solid currentColor; }
+  .state { display: inline-flex; align-items: baseline; gap: 0.5em; font-weight: 600; }
+  .state::before { content: ""; flex: none; width: 0.6em; height: 0.6em; border-radius: 50%; border: 2px solid currentColor; }
   .state.good { color: var(--good); }
   .state.good::before { background: currentColor; }
   .state.bad { color: var(--flush); }
@@ -125,6 +125,11 @@
   .field label, .legend { font-weight: 600; }
   .field .hint { font-size: 0.9375rem; color: var(--leaf-soft); }
   .field .wrong { color: var(--flush); font-weight: 600; font-size: 0.9375rem; }
+  input[type="file"] { max-width: 100%; }
+  input[type="file"]::file-selector-button {
+    font: inherit; font-weight: 600; color: inherit; background: transparent; border: 2px solid var(--field-edge);
+    border-radius: 6px; padding: 0.5rem 1.1rem; margin-right: 0.9rem; cursor: pointer;
+  }
   input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea {
     width: 100%; min-height: 2.875rem; padding: 0.55rem 0.8rem;
     background: var(--raised); border: 1.5px solid var(--field-edge); border-radius: 0.4rem;
