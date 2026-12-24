@@ -1,0 +1,9 @@
+rules_version = '2';
+// Photos go through the site, which cleans them and checks who may see them.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

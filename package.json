@@ -1,0 +1,69 @@
+{
+  "name": "rukrekha",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Tree-planting records that anyone can check, anchored on the Cardano test network.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Thyagee/RukRekha.git"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:firestore": "npx --yes firebase-tools@16.0.1 emulators:exec --project demo-rukrekha --only firestore,storage \"vitest run --project firestore\"",
+    "test:e2e": "playwright test",
+    "test:chain": "vitest run --project chain",
+    "contract:check": "cd contracts && aiken check && aiken build",
+    "devnet": "docker compose -f devnet/compose.yml up -d",
+    "setup:local": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/setup-local.ts",
+    "admin:grant": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/grant-admin.ts",
+    "verifier": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/verifier.ts",
+    "sensor:simulate": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/simulate-sensor.ts"
+  },
+  "dependencies": {
+    "@meshsdk/core": "^2.0.1",
+    "@meshsdk/core-cst": "^2.0.1",
+    "@meshsdk/transaction": "^2.0.1",
+    "@noble/hashes": "^2.5.1",
+    "firebase-admin": "^14.7.0",
+    "jose": "^6.3.1",
+    "jsqr": "^1.4.0",
+    "leaflet": "^1.9.4",
+    "next": "^16.5.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@meshsdk/tx-emulator": "^2.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@connectrpc/connect-node": {
+      "undici": "^6.29.2"
+    }
+  }
+}

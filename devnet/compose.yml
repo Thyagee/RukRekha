@@ -1,0 +1,20 @@
+# A private Cardano network for development and `npm run test:chain`.
+# Ports are bound to this computer only.
+name: rukrekha-devnet
+services:
+  node:
+    image: bloxbean/yaci-cli:0.12.0
+    entrypoint: ["/app/yaci-cli"]
+    command: ["create-node", "-o", "--start"]
+    environment:
+      yaci_store_enabled: "true"
+      ogmios_enabled: "true"
+      kupo_enabled: "false"
+      node: node1
+      yaci_cli_mode: native
+      yaci_store_mode: native
+      nodeMode: companion
+      IS_DOCKER: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:10000:10000"

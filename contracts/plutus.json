@@ -1,0 +1,112 @@
+{
+  "preamble": {
+    "title": "rukrekha/tree-record",
+    "description": "Minting policy for RukRekha planting certificates",
+    "version": "1.0.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.24+bacbeb3"
+    },
+    "license": "Apache-2.0"
+  },
+  "validators": [
+    {
+      "title": "tree_record.tree_record.mint",
+      "redeemer": {
+        "title": "action",
+        "schema": {
+          "$ref": "#/definitions/tree_record~1Action"
+        }
+      },
+      "parameters": [
+        {
+          "title": "verifier",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "590254010100229800aba2aba1aab9faab9eaab9dab9a9bae002488888896600264653001300800198041804800cdc3a400130080024888966002600460126ea800e2646644b3001300500189919192cc004c04c00a264b300130093010375400313232332259800980c001c02a2c80b0dd6980a8009bae301500230150013011375400316403c60240071640446eb8c044004c044004c034dd5003c56600266e1d20020018acc004c034dd5003c00a2c80722c805900b0992cc004c010c02cdd500344c8cc896600260240091325980099198008009bac3013301430143014301430143014301430143011375401044b30010018a508acc004cdc79bae301400100f8a51899801001180a800a020404d15980099b8748100dc6801456600264660020026eb0c04cc044dd5004112cc00400629422b30013375e602860246ea8c0500040162946266004004602a0028081013456600266e1d2002375a602000313371e6eb8c03c004dca19b8a337146eb8c048c040dd5001cc00528d20049bad3012301330103754006bc90014528201c8a50403914a08072294100e180880245901018078009bae300f3010001300c375400d132330010010022259800800c528c56600266e20dd698071808000a400113300200230110018a504030807900a1919198008009bab300f3010301030103010300d375400844b3001001801c4c8c96600266e440180062b30013371e00c0031375660200050054039133004004301300340386eb8c038004c04000500f0a5eb7bdb180c028dd50029bae300c300a3754007164020300800130043754011149a26cac80101",
+      "hash": "68785ad45700cd4532e23196974167d170eb6237a05487eec7d27d56"
+    },
+    {
+      "title": "tree_record.tree_record.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "verifier",
+          "schema": {
+            "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+          }
+        }
+      ],
+      "compiledCode": "590254010100229800aba2aba1aab9faab9eaab9dab9a9bae002488888896600264653001300800198041804800cdc3a400130080024888966002600460126ea800e2646644b3001300500189919192cc004c04c00a264b300130093010375400313232332259800980c001c02a2c80b0dd6980a8009bae301500230150013011375400316403c60240071640446eb8c044004c044004c034dd5003c56600266e1d20020018acc004c034dd5003c00a2c80722c805900b0992cc004c010c02cdd500344c8cc896600260240091325980099198008009bac3013301430143014301430143014301430143011375401044b30010018a508acc004cdc79bae301400100f8a51899801001180a800a020404d15980099b8748100dc6801456600264660020026eb0c04cc044dd5004112cc00400629422b30013375e602860246ea8c0500040162946266004004602a0028081013456600266e1d2002375a602000313371e6eb8c03c004dca19b8a337146eb8c048c040dd5001cc00528d20049bad3012301330103754006bc90014528201c8a50403914a08072294100e180880245901018078009bae300f3010001300c375400d132330010010022259800800c528c56600266e20dd698071808000a400113300200230110018a504030807900a1919198008009bab300f3010301030103010300d375400844b3001001801c4c8c96600266e440180062b30013371e00c0031375660200050054039133004004301300340386eb8c038004c04000500f0a5eb7bdb180c028dd50029bae300c300a3754007164020300800130043754011149a26cac80101",
+      "hash": "68785ad45700cd4532e23196974167d170eb6237a05487eec7d27d56"
+    }
+  ],
+  "definitions": {
+    "ByteArray": {
+      "title": "ByteArray",
+      "dataType": "bytes"
+    },
+    "Int": {
+      "dataType": "integer"
+    },
+    "aiken/crypto/VerificationKeyHash": {
+      "title": "VerificationKeyHash",
+      "dataType": "bytes"
+    },
+    "cardano/transaction/OutputReference": {
+      "title": "OutputReference",
+      "description": "An `OutputReference` is a unique reference to an output on-chain. The `output_index`\n corresponds to the position in the output list of the transaction (identified by its id)\n that produced that output",
+      "anyOf": [
+        {
+          "title": "OutputReference",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "transaction_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "output_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "tree_record/Action": {
+      "title": "Action",
+      "anyOf": [
+        {
+          "title": "Certify",
+          "description": "Issue one certificate for one verified planting record.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "seed",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "record_hash",
+              "$ref": "#/definitions/ByteArray"
+            }
+          ]
+        },
+        {
+          "title": "Retire",
+          "description": "Destroy certificates. Whoever holds the token decides.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    }
+  }
+}
