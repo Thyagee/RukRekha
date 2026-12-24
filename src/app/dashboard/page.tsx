@@ -10,7 +10,7 @@ import { badgesFor } from "@/lib/badges";
 import { features } from "@/lib/config";
 import { count, day, trees } from "@/lib/format";
 import { plantingsBy, plantingsForPledge } from "@/lib/services/plantings";
-import { pledgesBy } from "@/lib/services/pledges";
+import { pledgesBy } from "@/lib/services/pledge-lists";
 import { SPECIES } from "@/lib/species";
 import type { Planting } from "@/lib/types";
 

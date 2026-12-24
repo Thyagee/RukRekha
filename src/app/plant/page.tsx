@@ -5,7 +5,7 @@ import { PlantingForm } from "@/components/planting-form";
 import { currentAccount } from "@/lib/auth/session";
 import { features } from "@/lib/config";
 import { trees } from "@/lib/format";
-import { openPledges } from "@/lib/services/pledges";
+import { openPledges } from "@/lib/services/pledge-lists";
 import { listPrograms } from "@/lib/services/programs";
 
 export const metadata: Metadata = { title: "Log a planting" };

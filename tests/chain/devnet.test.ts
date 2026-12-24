@@ -49,8 +49,8 @@ async function until<T>(what: string, look: () => Promise<T | false | null | und
 const funded = (address: string) => until(`funds at ${address}`, async () => (await provider.fetchAddressUTxOs(address)).length > 0);
 
 beforeAll(async () => {
-  const c = await chain();
-  await until("the node to start", () => topUp(c.address, 500).then(() => true), 100);
+  const c = await until("the node to start", () => chain(), 100);
+  await until("the first top-up", () => topUp(c.address, 500).then(() => true));
   await funded(c.address);
 });
 

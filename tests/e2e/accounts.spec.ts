@@ -208,7 +208,7 @@ test("a pledge ends as a certificate in the donor's wallet", async ({ page, brow
   await review.locator("article").filter({ hasText: code }).getByRole("button", { name: "Approve planting" }).click();
   const row = review.locator("li").filter({ hasText: code });
   await row.getByRole("button", { name: "Issue certificate" }).click();
-  await expect(row.getByText("Waiting for a block")).toBeVisible({ timeout: 45_000 });
+  await expect(row.getByText(/^(Waiting for a block|Issued)$/)).toBeVisible({ timeout: 45_000 }); // blocks here take a second
 
   await expect(async () => {
     await page.goto(`/trees/${code}`);

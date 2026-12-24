@@ -13,13 +13,6 @@ const TTL_MS = 15 * 60_000;
 /** Extra wait before an unseen payment is written off. */
 const MARGIN_MS = 10 * 60_000;
 
-export const pledgesBy = async (accountId: string) =>
-  (await (await store()).list("pledges", { accountId })).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-/** Confirmed pledges that still need trees in the ground. */
-export const openPledges = async () =>
-  (await (await store()).list("pledges", { state: "confirmed" })).filter((p) => p.matched < p.quantity);
-
 /** Builds a test-ADA payment for the donor's own wallet to approve and sign. */
 export async function startPledge(account: Account, input: z.output<typeof pledgeSchema>, using?: Chain) {
   if (!account.wallet) throw new Problem(400, "Link a wallet under Account first.");
