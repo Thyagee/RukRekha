@@ -10,8 +10,8 @@ export default defineConfig({
   test: {
     projects: [
       { ...shared, test: { name: "unit", include: ["tests/unit/**/*.test.ts"], setupFiles: ["tests/setup.ts"], testTimeout: 30_000 } },
-      { ...shared, test: { name: "firestore", include: ["tests/firestore/**/*.test.ts"], testTimeout: 20_000 } },
-      { ...shared, test: { name: "chain", include: ["tests/chain/**/*.test.ts"], testTimeout: 180_000, hookTimeout: 120_000 } },
+      { ...shared, test: { name: "firestore", include: ["tests/firestore/**/*.test.ts", "tests/unit/accounts.test.ts"], setupFiles: ["tests/firestore/setup.ts"], testTimeout: 60_000 } },
+      { ...shared, test: { name: "chain", include: ["tests/chain/**/*.test.ts"], testTimeout: 180_000, hookTimeout: 160_000 } },
     ],
   },
 });

@@ -146,6 +146,7 @@
   .map .leaflet-popup-content { font: 400 0.95rem/1.45 var(--text); }
   .map .leaflet-popup-content-wrapper, .map .leaflet-popup-tip { background: var(--raised); color: var(--leaf); }
   .map .leaflet-popup-content a { color: var(--flush); }
+  .map-target { display: grid; place-items: center; }
   .map-pin { display: block; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--stamen); border: 3px solid #143a2f; }
   :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(150deg) saturate(0.55) brightness(0.9); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(150deg) saturate(0.55) brightness(0.9); } }

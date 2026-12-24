@@ -36,9 +36,9 @@ async function topUp(address: string, adaAmount: number) {
   if (!res.ok) throw new Error(`Top-up failed: ${res.status} ${await res.text()}`);
 }
 
-async function until<T>(what: string, look: () => Promise<T | false | null | undefined>): Promise<T> {
+async function until<T>(what: string, look: () => Promise<T | false | null | undefined>, seconds = 40): Promise<T> {
   let last: unknown;
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < seconds; i++) {
     const found = await look().catch((error) => void (last = error));
     if (found) return found;
     await new Promise((r) => setTimeout(r, 1000));
@@ -50,7 +50,7 @@ const funded = (address: string) => until(`funds at ${address}`, async () => (aw
 
 beforeAll(async () => {
   const c = await chain();
-  await topUp(c.address, 500);
+  await until("the node to start", () => topUp(c.address, 500).then(() => true), 100);
   await funded(c.address);
 });
 

@@ -19,7 +19,7 @@ async function open(node: HTMLElement) {
   return { L, map };
 }
 
-const pin = (L: typeof Leaflet) => L.divIcon({ className: "", html: '<span class="map-pin"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+const pin = (L: typeof Leaflet) => L.divIcon({ className: "map-target", html: '<span class="map-pin"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
 
 export function TreeMap({ places, short }: { places: Place[]; short?: boolean }) {
   const node = useRef<HTMLDivElement>(null);

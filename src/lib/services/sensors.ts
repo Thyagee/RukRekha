@@ -7,6 +7,10 @@ import { readingSchema } from "../schemas";
 import { store } from "../store";
 import type { Reading } from "../types";
 
+/** One reading for each 10 minutes of the last two days. Newer ones reuse the places of older ones. */
+const SLOT_MS = 10 * 60_000;
+export const SLOTS = 288;
+
 export const sensorSignature = (secret: string, body: string) => createHmac("sha256", secret).update(body).digest("hex");
 
 export async function saveReading(body: string, signature: string | null): Promise<Reading> {
@@ -27,11 +31,12 @@ export async function saveReading(body: string, signature: string | null): Promi
   if (Math.abs(Date.now() - Date.parse(at)) > 5 * 60_000) throw new Problem(400, "The reading's time is off by more than 5 minutes.");
   const plantingId = parseTreeCode(code);
   if (!plantingId) throw new Problem(400, "Unknown tree code.");
-  const reading: Reading = { id: `${plantingId}-${Date.parse(at)}`, plantingId, at: new Date(at).toISOString(), ...values };
+  const reading: Reading = { id: `${plantingId}-${Math.floor(Date.parse(at) / SLOT_MS) % SLOTS}`, plantingId, at: new Date(at).toISOString(), ...values };
   await (await store()).transaction(async (tx) => {
     const planting = await tx.get("plantings", plantingId);
     if (planting?.status !== "approved") throw new Problem(404, "Unknown tree code.");
-    if (await tx.get("readings", reading.id)) throw new Problem(409, "This reading was already saved.");
+    const before = await tx.get("readings", reading.id);
+    if (before && before.at >= reading.at) throw new Problem(409, "This reading was already saved.");
     tx.set("readings", reading);
   });
   return reading;

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Collections } from "../types";
 import type { Name, Store, Tx, Where } from "./store";
@@ -14,17 +14,17 @@ export class MemoryStore implements Store {
     for (const [name, docs] of Object.entries(seed ?? {})) {
       this.tables.set(name as Name, new Map((docs as { id: string }[]).map((d) => [d.id, d])));
     }
-    if (file) this.load(file);
   }
 
-  private load(file: string) {
-    let raw: string;
-    try {
-      raw = readFileSync(file, "utf8");
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "ENOENT") return;
-      throw e;
-    }
+  private version = 0;
+
+  /** Picks up changes made by the command line tools while the site runs. */
+  private load() {
+    const version = this.file ? (statSync(this.file, { throwIfNoEntry: false })?.mtimeMs ?? 0) : 0;
+    if (!this.file || version === this.version) return;
+    this.version = version;
+    this.tables.clear();
+    const raw = readFileSync(this.file, "utf8");
     for (const [name, docs] of Object.entries(JSON.parse(raw) as Record<string, Record<string, unknown>>)) {
       this.tables.set(name as Name, new Map(Object.entries(docs)));
     }
@@ -36,9 +36,11 @@ export class MemoryStore implements Store {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(plain, null, 1));
     renameSync(`${this.file}.tmp`, this.file);
+    this.version = statSync(this.file).mtimeMs;
   }
 
   private table(c: Name) {
+    this.load();
     let t = this.tables.get(c);
     if (!t) this.tables.set(c, (t = new Map()));
     return t;

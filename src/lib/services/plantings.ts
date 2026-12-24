@@ -9,7 +9,7 @@ import { ownPhoto } from "./photos";
 
 const newest = (a: Planting, b: Planting) => b.plantedOn.localeCompare(a.plantedOn) || b.createdAt.localeCompare(a.createdAt);
 
-export const approvedPlantings = async () => (await (await store()).list("plantings", { status: "approved" })).sort(newest);
+export const approvedPlantings = async () => (await (await store()).list("plantings", { status: "approved" }, 5000)).sort(newest);
 
 export const plantingsBy = async (accountId: string) => (await (await store()).list("plantings", { planterId: accountId })).sort(newest);
 
@@ -28,7 +28,7 @@ export const checkInsFor = async (plantingId: string) =>
   (await (await store()).list("checkins", { plantingId })).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
 export const readingsFor = async (plantingId: string) =>
-  (await (await store()).list("readings", { plantingId })).sort((a, b) => a.at.localeCompare(b.at)).slice(-168);
+  (await (await store()).list("readings", { plantingId })).sort((a, b) => a.at.localeCompare(b.at));
 
 export async function submitPlanting(account: Account, input: z.output<typeof plantingSchema>): Promise<Planting> {
   const photo = await ownPhoto(account.id, input.photoId);

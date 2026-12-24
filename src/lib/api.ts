@@ -41,7 +41,7 @@ export function route<P = object, A extends Access = "public", S extends z.ZodTy
         throw new Problem(503, "This site is showing sample data, so accounts and changes are switched off.");
       }
       const origin = req.headers.get("origin");
-      if (req.method !== "GET" && (!origin || new URL(origin).host !== req.headers.get("host"))) {
+      if (req.method !== "GET" && (!origin || !URL.canParse(origin) || new URL(origin).host !== req.headers.get("host"))) {
         throw new Problem(403, "This request came from another site.");
       }
       const account = options.access === "public" ? null : await currentAccount();

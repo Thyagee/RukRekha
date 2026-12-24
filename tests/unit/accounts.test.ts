@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Address, BaseAddress } from "@meshsdk/core-cst";
 import { MemoryStore } from "@/lib/store/memory";
 import { limit } from "@/lib/limits";
 import { plantingSchema, signupSchema } from "@/lib/schemas";
 import { checkLogin, deleteAccount, updateAccount } from "@/lib/services/accounts";
-import { addCheckIn, plantingsBy, publicPlanting, reviewPlanting, submitPlanting } from "@/lib/services/plantings";
-import { savePhoto } from "@/lib/services/photos";
+import { addCheckIn, plantingsBy, publicPlanting, readingsFor, reviewPlanting, submitPlanting } from "@/lib/services/plantings";
+import { readPhoto, savePhoto } from "@/lib/services/photos";
 import { saveReading, sensorSignature } from "@/lib/services/sensors";
 import { accountForWallet, createChallenge } from "@/lib/services/wallets";
 import { store } from "@/lib/store";
@@ -50,6 +50,15 @@ describe("wallets", () => {
     const signed = { challengeId: c.challengeId, ...(await wallet.signData(c.message, stake)) };
     expect((await accountForWallet(signed)).id).toBe(a.id);
     await expect(accountForWallet(signed)).rejects.toMatchObject({ status: 400 }); // works once
+  });
+
+  it("reads the hex addresses that browser wallets share", async () => {
+    const wallet = walletFrom(words());
+    const [stake, address] = [(await wallet.getRewardAddresses())[0], await wallet.getChangeAddress()];
+    const hex = (bech32: string) => Address.fromBech32(bech32 as never).toBytes();
+    const c = await createChallenge({ purpose: "link", stake: hex(stake), address: hex(address) });
+    expect(c.message).toContain(stake);
+    expect(c.message).toContain(address);
   });
 
   it("refuses another wallet's signature", async () => {
@@ -139,6 +148,37 @@ describe("sensor readings", () => {
     expect(await saveReading(now, sign(now))).toMatchObject({ simulated: true, soilMoisture: 40 });
     await expect(saveReading(now, sign(now))).rejects.toMatchObject({ status: 409 });
   });
+});
+
+it("deletes photos that never became part of a public record", async () => {
+  const [a, reviewer] = [await person(), await person(true)];
+  const [kept, dropped] = [await plantingInput(a), await plantingInput(a)];
+  const planting = await submitPlanting(a, kept);
+  await submitPlanting(a, dropped);
+  await reviewPlanting(reviewer, planting.id, { decision: "approve", note: undefined });
+  await deleteAccount(a, "correct horse battery");
+  expect(await readPhoto(kept.photoId)).not.toBeNull();
+  expect(await readPhoto(dropped.photoId)).toBeNull();
+});
+
+it("keeps the latest two days of readings, however many arrive", async () => {
+  const [a, reviewer] = [await person(), await person(true)];
+  const planting = await submitPlanting(a, await plantingInput(a));
+  await reviewPlanting(reviewer, planting.id, { decision: "approve", note: undefined });
+  const start = Date.now();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    for (let i = 0; i < 300; i++) {
+      vi.setSystemTime(start + i * 600_000);
+      const body = JSON.stringify({ code: planting.id, at: new Date().toISOString(), soilMoisture: i % 100, airTemperature: 28, humidity: 70, simulated: true });
+      await saveReading(body, sensorSignature(process.env.SENSOR_SECRET!, body));
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+  const seen = await readingsFor(planting.id);
+  expect(seen).toHaveLength(288);
+  expect(seen.at(-1)!.at).toBe(new Date(start + 299 * 600_000).toISOString());
 });
 
 it("runs transactions one after another and drops failed ones", async () => {

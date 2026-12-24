@@ -6,6 +6,7 @@ import { newId } from "../ids";
 import { Problem } from "../problem";
 import type { accountSchema, signupSchema } from "../schemas";
 import { store } from "../store";
+import { deletePhoto } from "./photos";
 import type { Account } from "../types";
 
 async function checkRecaptcha(token: string | undefined) {
@@ -83,6 +84,7 @@ export async function deleteAccount(account: Account, password: string) {
     throw new Problem(400, "The password is not right.", "password");
   }
   const db = await store();
+  const publicPhotos = new Set<string | undefined>();
   if ((await db.list("pledges", { accountId: account.id })).some((p) => p.state === "sent")) {
     throw new Problem(409, "A pledge payment is still confirming. Try again in a few minutes.");
   }
@@ -92,6 +94,7 @@ export async function deleteAccount(account: Account, password: string) {
       if (!fresh) return;
       const pledge = fresh.status === "submitted" && fresh.pledgeId ? await tx.get("pledges", fresh.pledgeId) : null;
       if (fresh.status === "approved") {
+        publicPhotos.add(fresh.photoId);
         tx.set("plantings", { ...fresh, planterId: null, planterName: "Former member", note: undefined });
       } else {
         tx.delete("plantings", fresh.id);
@@ -100,6 +103,7 @@ export async function deleteAccount(account: Account, password: string) {
     });
   }
   for (const c of await db.list("checkins", { accountId: account.id })) {
+    publicPhotos.add(c.photoId);
     await db.transaction(async (tx) => tx.set("checkins", { ...c, accountId: null, note: undefined }));
   }
   for (const p of await db.list("pledges", { accountId: account.id })) {
@@ -107,6 +111,9 @@ export async function deleteAccount(account: Account, password: string) {
       const fresh = await tx.get("pledges", p.id);
       if (fresh) tx.set("pledges", { ...fresh, donorName: "Former member" });
     });
+  }
+  for (const photo of await db.list("photos", { ownerId: account.id })) {
+    if (!publicPhotos.has(photo.id)) await deletePhoto(photo.id);
   }
   await db.transaction(async (tx) => {
     const fresh = await tx.get("accounts", account.id);

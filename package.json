@@ -19,9 +19,15 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --project unit",
-    "test:firestore": "vitest run --project firestore",
+    "test:firestore": "npx --yes firebase-tools@16.0.1 emulators:exec --project demo-rukrekha --only firestore,storage \"vitest run --project firestore\"",
     "test:e2e": "playwright test",
-    "test:chain": "vitest run --project chain"
+    "test:chain": "vitest run --project chain",
+    "contract:check": "cd contracts && aiken check && aiken build",
+    "devnet": "docker compose -f devnet/compose.yml up -d",
+    "setup:local": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/setup-local.ts",
+    "admin:grant": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/grant-admin.ts",
+    "verifier": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/verifier.ts",
+    "sensor:simulate": "node --conditions=react-server --import tsx --env-file-if-exists=.env.local scripts/simulate-sensor.ts"
   },
   "dependencies": {
     "@meshsdk/core": "^2.0.1",
@@ -54,5 +60,10 @@
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@connectrpc/connect-node": {
+      "undici": "^6.29.2"
+    }
   }
 }

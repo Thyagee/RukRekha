@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { backend, env, features } from "../config";
@@ -55,6 +55,12 @@ export async function readPhoto(id: string): Promise<Buffer | null> {
   if (backend() === "local") return readFile(localPath(id)).catch(() => null);
   const [data] = await (await bucket()).file(`v2/photos/${id}.jpg`).download();
   return data;
+}
+
+export async function deletePhoto(id: string) {
+  if (backend() === "local") await rm(localPath(id), { force: true });
+  else await (await bucket()).file(`v2/photos/${id}.jpg`).delete({ ignoreNotFound: true });
+  await (await store()).transaction(async (tx) => tx.delete("photos", id));
 }
 
 export async function ownPhoto(ownerId: string, id: string): Promise<Photo> {
